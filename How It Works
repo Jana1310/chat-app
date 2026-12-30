@@ -1,0 +1,19 @@
+┌─────────────┐         ┌─────────────┐
+│   GitHub    │         │   Metered   │
+│  (Code)     │         │  (TURN)     │
+└──────┬──────┘         └──────┬──────┘
+       │                       │
+       ▼                       ▼
+┌─────────────┐         ┌─────────────┐
+│   Render    │         │  Browser    │
+│  (Server)   │◄───────►│  (Client)   │
+└─────────────┘         └─────────────┘
+Render hosts the Node.js server and serves the app via HTTPS
+Socket.io handles real-time signaling (who is calling whom)
+WebRTC establishes peer-to-peer audio/video streams
+Metered TURN relays media when direct P2P is blocked (common in Egypt)
+------------------------
+🇪🇬 Why TURN Servers?
+Many internet providers in Egypt (WE, Vodafone, Orange) use strict NAT that blocks direct WebRTC connections.
+This app uses Metered TURN servers on port 443 (TLS) to bypass these restrictions — the same port used by HTTPS, so it's never blocked.
+-------------------------
