@@ -169,7 +169,21 @@ const rtcConfig = {
       localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: true });
       localVideo.srcObject = localStream;          // عرض الفيديو المحلي
 
-      peerConnection = new RTCPeerConnection(rtcConfig);
+      const rtcConfig = {
+  iceServers: [
+    { urls: 'stun:stun1.l.google.com:19302' },
+    { urls: 'stun:stun2.l.google.com:19302' },
+    {
+      urls: [
+        'turn:shadyapp.metered.live:3478?transport=udp',
+        'turn:shadyapp.metered.live:3478?transport=tcp',
+        'turns:shadyapp.metered.live:443?transport=tcp'
+      ],
+      username: '27d628cd343d68de7fb642d2',
+      credential: 'eO/btmI8pcQpTzly'
+    }
+  ]
+};
       localStream.getTracks().forEach(t => peerConnection.addTrack(t, localStream));
 
       peerConnection.ontrack = (e) => {
