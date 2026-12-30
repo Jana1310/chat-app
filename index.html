@@ -158,6 +158,7 @@
       localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: true });
       localVideo.srcObject = localStream;
 
+      // ✅ السطر المُصلح: إنشاء الاتصال قبل استخدامه
       peerConnection = new RTCPeerConnection(rtcConfig);
 
       localStream.getTracks().forEach(t => peerConnection.addTrack(t, localStream));
