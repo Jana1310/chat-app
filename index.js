@@ -1,14 +1,19 @@
 const express = require('express');
-const cors = require('cors');
 const http = require('http');
 const { Server } = require('socket.io');
+const cors = require('cors');
 
 const app = express();
 app.use(cors());
-const server = http.createServer(app);
-const io = new Server(server);
 
-// مصفوفة في الذاكرة بدلاً من قاعدة البيانات
+const server = http.createServer(app);
+const io = new Server(server, {
+  cors: {
+    origin: '*',
+    methods: ['GET', 'POST']
+  }
+});
+
 let messages = [];
 
 app.get('/', (req, res) => {
@@ -18,7 +23,6 @@ app.get('/', (req, res) => {
 io.on('connection', (socket) => {
   console.log('A user connected');
 
-  // إرسال الرسائل القديمة
   socket.emit('load messages', messages.slice(-50));
 
   socket.on('chat message', (data) => {
