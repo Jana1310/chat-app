@@ -6,16 +6,19 @@
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
     body {
-      font-family: 'Segoe UI', Arial, sans-serif;
+      font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
       background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
       height: 100vh; display: flex; justify-content: center; align-items: center;
     }
     .container {
       background: white; border-radius: 20px; padding: 30px;
-      width: 520px; box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+      width: 520px; box-shadow: 0 10px 40px rgba(0,0,0,0.3);
     }
-    h1 { color: #667eea; text-align: center; margin-bottom: 20px; }
+    h1 { color: #667eea; text-align: center; margin-bottom: 20px; font-size: 28px; }
+    
+    /* Login Screen */
     #login-screen { text-align: center; }
+    #login-screen h2 { color: #333; margin-bottom: 15px; }
     #login-screen input {
       width: 100%; padding: 15px; margin: 10px 0;
       border: 2px solid #ddd; border-radius: 10px; font-size: 16px;
@@ -23,41 +26,76 @@
     #login-screen button {
       width: 100%; padding: 15px; background: #667eea; color: white;
       border: none; border-radius: 10px; font-size: 16px; cursor: pointer;
+      transition: background 0.3s;
     }
+    #login-screen button:hover { background: #5568d3; }
+    
+    /* Chat Screen */
     #chat-screen { display: none; }
     #messages {
-      list-style: none; height: 180px; overflow-y: auto;
-      padding: 10px; background: #f5f5f5; border-radius: 10px; margin-bottom: 15px;
+      list-style: none; height: 220px; overflow-y: auto;
+      padding: 15px; background: #f5f5f5; border-radius: 10px; margin-bottom: 15px;
     }
+    
+    /* رسائل WhatsApp-style */
     #messages li {
-      padding: 10px; margin: 5px 0; background: white;
-      border-radius: 10px; border-left: 4px solid #667eea;
+      padding: 12px 16px; margin: 8px 0; border-radius: 18px;
+      max-width: 75%; word-wrap: break-word; position: relative;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.1);
     }
-    .username { font-weight: bold; color: #667eea; }
+    #messages li.sent {
+      background: #dcf8c6; margin-left: auto; border-bottom-right-radius: 4px;
+    }
+    #messages li.received {
+      background: white; margin-right: auto; border-bottom-left-radius: 4px;
+    }
+    #messages li.system {
+      background: #e3f2fd; text-align: center; margin: 10px auto;
+      max-width: 90%; font-style: italic; color: #666;
+    }
+    .username { font-weight: bold; color: #667eea; font-size: 13px; }
+    .message-text { font-size: 15px; margin-top: 4px; }
+    .timestamp { font-size: 11px; color: #999; text-align: right; margin-top: 4px; }
+    
+    /* Video Area */
     #video-area { display: none; margin-bottom: 15px; }
     #video-area video {
-      width: 100%; height: 150px; background: #000;
+      width: 100%; height: 160px; background: #000;
       border-radius: 10px; margin-bottom: 8px; object-fit: cover;
+      border: 2px solid #ddd;
     }
-    .input-area { display: flex; gap: 8px; flex-wrap: wrap; }
+    
+    /* Status Messages */
+    .call-status, .screen-status {
+      text-align: center; margin: 10px 0; padding: 12px;
+      border-radius: 10px; display: none; font-weight: bold;
+    }
+    .call-status { background: #e8f5e9; color: #2e7d32; }
+    .screen-status { background: #fff3e0; color: #e65100; }
+    
+    /* Input Area */
+    .input-area { display: flex; gap: 10px; flex-wrap: wrap; }
     .input-area input {
       flex: 1; padding: 12px; border: 2px solid #ddd;
-      border-radius: 10px; font-size: 16px; min-width: 200px;
+      border-radius: 25px; font-size: 15px; min-width: 200px;
+      outline: none; transition: border-color 0.3s;
     }
+    .input-area input:focus { border-color: #667eea; }
     .input-area button {
-      padding: 12px 16px; background: #667eea; color: white;
-      border: none; border-radius: 10px; cursor: pointer; font-size: 14px;
+      padding: 12px 20px; border: none; border-radius: 25px;
+      cursor: pointer; font-size: 14px; font-weight: bold;
+      transition: all 0.3s; color: white;
     }
-    .call-status {
-      text-align: center; margin: 10px 0; padding: 10px;
-      background: #e8f5e9; border-radius: 10px; display: none;
-    }
-    .screen-status {
-      text-align: center; margin: 10px 0; padding: 10px;
-      background: #fff3e0; border-radius: 10px; display: none;
-    }
-    #shareButton { background: #4caf50 !important; }
-    #stopShareButton { background: #ff9800 !important; display: none; }
+    #sendButton { background: #667eea; }
+    #sendButton:hover { background: #5568d3; transform: scale(1.05); }
+    #callButton { background: #4caf50; }
+    #callButton:hover { background: #43a047; transform: scale(1.05); }
+    #shareButton { background: #2196f3; }
+    #shareButton:hover { background: #1976d2; transform: scale(1.05); }
+    #stopShareButton { background: #ff9800; display: none; }
+    #stopShareButton:hover { background: #f57c00; transform: scale(1.05); }
+    #hangupButton { background: #e53935; }
+    #hangupButton:hover { background: #c62828; transform: scale(1.05); }
   </style>
 </head>
 <body>
@@ -82,7 +120,7 @@
         <button id="callButton">📞 Call</button>
         <button id="shareButton">🖥️ Share</button>
         <button id="stopShareButton">⏹️ Stop</button>
-        <button id="hangupButton" style="background:#e53935;">📴 Hang Up</button>
+        <button id="hangupButton">📴 Hang Up</button>
       </div>
     </div>
   </div>
@@ -95,26 +133,10 @@
     const rtcConfig = {
       iceServers: [
         { urls: "stun:stun.relay.metered.ca:80" },
-        {
-          urls: "turn:global.relay.metered.ca:80",
-          username: "27d628cd343d68de7fb642d2",
-          credential: "eO/btmI8pcQpTzly"
-        },
-        {
-          urls: "turn:global.relay.metered.ca:80?transport=tcp",
-          username: "27d628cd343d68de7fb642d2",
-          credential: "eO/btmI8pcQpTzly"
-        },
-        {
-          urls: "turn:global.relay.metered.ca:443",
-          username: "27d628cd343d68de7fb642d2",
-          credential: "eO/btmI8pcQpTzly"
-        },
-        {
-          urls: "turns:global.relay.metered.ca:443?transport=tcp",
-          username: "27d628cd343d68de7fb642d2",
-          credential: "eO/btmI8pcQpTzly"
-        }
+        { urls: "turn:global.relay.metered.ca:80", username: "27d628cd343d68de7fb642d2", credential: "eO/btmI8pcQpTzly" },
+        { urls: "turn:global.relay.metered.ca:80?transport=tcp", username: "27d628cd343d68de7fb642d2", credential: "eO/btmI8pcQpTzly" },
+        { urls: "turn:global.relay.metered.ca:443", username: "27d628cd343d68de7fb642d2", credential: "eO/btmI8pcQpTzly" },
+        { urls: "turns:global.relay.metered.ca:443?transport=tcp", username: "27d628cd343d68de7fb642d2", credential: "eO/btmI8pcQpTzly" }
       ]
     };
 
@@ -154,36 +176,38 @@
     });
 
     socket.on('load messages', (msgs) => {
-      msgs.forEach((d) => {
-        const li = document.createElement('li');
-        li.innerHTML = '<span class="username">' + d.username + ':</span> ' + d.message;
-        messages.appendChild(li);
-      });
-      messages.scrollTop = messages.scrollHeight;
+      msgs.forEach((d) => addMessage(d.username, d.message, d.timestamp, d.username === username));
     });
 
     socket.on('chat message', (d) => {
-      const li = document.createElement('li');
-      li.innerHTML = '<span class="username">' + d.username + ':</span> ' + d.message;
-      messages.appendChild(li);
-      messages.scrollTop = messages.scrollHeight;
+      addMessage(d.username, d.message, d.timestamp, d.username === username);
     });
 
     socket.on('user joined', (name) => {
       const li = document.createElement('li');
-      li.style.background = '#e8f5e9'; li.style.textAlign = 'center';
+      li.className = 'system';
       li.textContent = '👋 ' + name + ' joined the chat';
       messages.appendChild(li);
+      messages.scrollTop = messages.scrollHeight;
     });
+
+    function addMessage(user, text, timestamp, isSent) {
+      const li = document.createElement('li');
+      li.className = isSent ? 'sent' : 'received';
+      li.innerHTML = `
+        <div class="username">${user}</div>
+        <div class="message-text">${text}</div>
+        <div class="timestamp">${timestamp || new Date().toLocaleTimeString()}</div>
+      `;
+      messages.appendChild(li);
+      messages.scrollTop = messages.scrollHeight;
+    }
 
     async function setupPeer() {
       localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: true });
       localVideo.srcObject = localStream;
-
       peerConnection = new RTCPeerConnection(rtcConfig);
-
       localStream.getTracks().forEach(t => peerConnection.addTrack(t, localStream));
-
       peerConnection.ontrack = (e) => {
         remoteAudio.srcObject = e.streams[0];
         remoteVideo.srcObject = e.streams[0];
@@ -193,66 +217,34 @@
       peerConnection.onicecandidate = (e) => {
         if (e.candidate) socket.emit('ice candidate', e.candidate);
       };
-      peerConnection.onconnectionstatechange = () => {
-        console.log('🔗 Connection state:', peerConnection.connectionState);
-      };
     }
 
-    // 🖥️ بدء مشاركة الشاشة
     shareButton.addEventListener('click', async () => {
       try {
-        // طلب اختيار الشاشة من المتصفح
-        screenStream = await navigator.mediaDevices.getDisplayMedia({
-          video: true,
-          audio: true  // صوت النظام (اختياري)
-        });
-
-        // عرض الشاشة في الفيديو المحلي
+        screenStream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: true });
         localVideo.srcObject = screenStream;
         screenStatus.style.display = 'block';
         shareButton.style.display = 'none';
         stopShareButton.style.display = 'inline-block';
-
-        // إذا الاتصال نشط، نستبدل مسار الفيديو
         if (peerConnection) {
           const videoTrack = screenStream.getVideoTracks()[0];
           const sender = peerConnection.getSenders().find(s => s.track && s.track.kind === 'video');
-          if (sender) {
-            await sender.replaceTrack(videoTrack);
-            console.log('🖥️ Screen sharing started');
-          }
+          if (sender) await sender.replaceTrack(videoTrack);
         }
-
-        // عند توقف المشاركة من المتصفح (زر "Stop sharing")
-        screenStream.getVideoTracks()[0].onended = () => {
-          stopScreenShare();
-        };
-
-      } catch (err) {
-        console.log('❌ Screen share cancelled');
-      }
+        screenStream.getVideoTracks()[0].onended = () => stopScreenShare();
+      } catch (err) { console.log('Screen share cancelled'); }
     });
 
-    // ⏹️ إيقاف مشاركة الشاشة
     function stopScreenShare() {
-      if (screenStream) {
-        screenStream.getTracks().forEach(t => t.stop());
-        screenStream = null;
-      }
-
-      // العودة للكاميرا
+      if (screenStream) { screenStream.getTracks().forEach(t => t.stop()); screenStream = null; }
       if (localStream) {
         localVideo.srcObject = localStream;
         if (peerConnection) {
           const videoTrack = localStream.getVideoTracks()[0];
           const sender = peerConnection.getSenders().find(s => s.track && s.track.kind === 'video');
-          if (sender) {
-            sender.replaceTrack(videoTrack);
-            console.log('📷 Back to camera');
-          }
+          if (sender) sender.replaceTrack(videoTrack);
         }
       }
-
       screenStatus.style.display = 'none';
       shareButton.style.display = 'inline-block';
       stopShareButton.style.display = 'none';
@@ -266,8 +258,7 @@
         const offer = await peerConnection.createOffer();
         await peerConnection.setLocalDescription(offer);
         socket.emit('call offer', offer);
-        console.log('📞 Calling...');
-      } catch (err) { alert('❌ Call error: ' + err.message); }
+      } catch (err) { alert('Call error: ' + err.message); }
     });
 
     socket.on('call offer', async (offer) => {
@@ -277,13 +268,11 @@
         const answer = await peerConnection.createAnswer();
         await peerConnection.setLocalDescription(answer);
         socket.emit('call answer', answer);
-        console.log('📞 Call answered');
-      } catch (err) { alert('❌ Answer error: ' + err.message); }
+      } catch (err) { alert('Answer error: ' + err.message); }
     });
 
     socket.on('call answer', async (answer) => {
       await peerConnection.setRemoteDescription(answer);
-      console.log('📞 Call connected');
     });
 
     socket.on('ice candidate', async (c) => {
@@ -302,7 +291,6 @@
       screenStatus.style.display = 'none';
       shareButton.style.display = 'inline-block';
       stopShareButton.style.display = 'none';
-      console.log('📴 Call ended');
     });
   </script>
 </body>
