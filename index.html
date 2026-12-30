@@ -34,7 +34,6 @@
       border-radius: 10px; border-left: 4px solid #667eea;
     }
     .username { font-weight: bold; color: #667eea; }
-    /* منطقة الفيديو */
     #video-area { display: none; margin-bottom: 15px; }
     #video-area video {
       width: 100%; height: 160px; background: #000;
@@ -58,22 +57,17 @@
 <body>
   <div class="container">
     <h1>💬 My Chat App</h1>
-
     <div id="login-screen">
       <h2>Enter your name</h2>
       <input id="usernameInput" placeholder="Your name...">
       <button id="joinButton">Join Chat</button>
     </div>
-
     <div id="chat-screen">
       <ul id="messages"></ul>
-
-      <!-- الفيديو: المحلي + البعيد -->
       <div id="video-area">
         <video id="localVideo" autoplay muted></video>
         <video id="remoteVideo" autoplay></video>
       </div>
-
       <div class="call-status" id="callStatus">🎙️ In a call...</div>
       <div class="input-area">
         <input id="messageInput" placeholder="Type a message...">
@@ -83,29 +77,27 @@
       </div>
     </div>
   </div>
-
   <audio id="remoteAudio" autoplay></audio>
-
   <script src="/socket.io/socket.io.js"></script>
   <script>
     const socket = io();
     let username = '', localStream, peerConnection;
 
-const rtcConfig = {
-  iceServers: [
-    { urls: 'stun:stun1.l.google.com:19302' },
-    { urls: 'stun:stun2.l.google.com:19302' },
-    {
-      urls: [
-        'turn:shadyapp.metered.live:3478?transport=udp',
-        'turn:shadyapp.metered.live:3478?transport=tcp',
-        'turns:shadyapp.metered.live:443?transport=tcp'
-      ],
-      username: '27d628cd343d68de7fb642d2',
-      credential: 'eO/btmI8pcQpTzly'
-    }
-  ]
-};
+    const rtcConfig = {
+      iceServers: [
+        { urls: 'stun:stun1.l.google.com:19302' },
+        { urls: 'stun:stun2.l.google.com:19302' },
+        {
+          urls: [
+            'turn:shadyapp.metered.live:3478?transport=udp',
+            'turn:shadyapp.metered.live:3478?transport=tcp',
+            'turns:shadyapp.metered.live:443?transport=tcp'
+          ],
+          username: '27d628cd343d68de7fb642d2',
+          credential: 'eO/btmI8pcQpTzly'
+        }
+      ]
+    };
 
     const loginScreen = document.getElementById('login-screen');
     const chatScreen = document.getElementById('chat-screen');
@@ -122,7 +114,6 @@ const rtcConfig = {
     const localVideo = document.getElementById('localVideo');
     const remoteVideo = document.getElementById('remoteVideo');
 
-    // === الدردشة النصية ===
     joinButton.addEventListener('click', () => {
       username = usernameInput.value.trim();
       if (username) {
@@ -163,32 +154,17 @@ const rtcConfig = {
       messages.appendChild(li);
     });
 
-    // === إنشاء اتصال WebRTC (صوت + فيديو) ===
     async function setupPeer() {
-      // ⬇️ التغيير الأهم: أضفنا video: true
       localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: true });
-      localVideo.srcObject = localStream;          // عرض الفيديو المحلي
+      localVideo.srcObject = localStream;
 
-      const rtcConfig = {
-  iceServers: [
-    { urls: 'stun:stun1.l.google.com:19302' },
-    { urls: 'stun:stun2.l.google.com:19302' },
-    {
-      urls: [
-        'turn:shadyapp.metered.live:3478?transport=udp',
-        'turn:shadyapp.metered.live:3478?transport=tcp',
-        'turns:shadyapp.metered.live:443?transport=tcp'
-      ],
-      username: '27d628cd343d68de7fb642d2',
-      credential: 'eO/btmI8pcQpTzly'
-    }
-  ]
-};
+      peerConnection = new RTCPeerConnection(rtcConfig);
+
       localStream.getTracks().forEach(t => peerConnection.addTrack(t, localStream));
 
       peerConnection.ontrack = (e) => {
         remoteAudio.srcObject = e.streams[0];
-        remoteVideo.srcObject = e.streams[0];       // عرض الفيديو البعيد
+        remoteVideo.srcObject = e.streams[0];
         videoArea.style.display = 'block';
         callStatus.style.display = 'block';
       };
@@ -197,7 +173,6 @@ const rtcConfig = {
       };
     }
 
-    // === بدء المكالمة ===
     callButton.addEventListener('click', async () => {
       try {
         await setupPeer();
@@ -208,7 +183,6 @@ const rtcConfig = {
       } catch (err) { alert('❌ Call error: ' + err.message); }
     });
 
-    // === استقبال المكالمة ===
     socket.on('call offer', async (offer) => {
       try {
         await setupPeer();
@@ -229,7 +203,6 @@ const rtcConfig = {
       if (peerConnection) await peerConnection.addIceCandidate(c);
     });
 
-    // === إنهاء المكالمة ===
     hangupButton.addEventListener('click', () => {
       if (peerConnection) { peerConnection.close(); peerConnection = null; }
       if (localStream) { localStream.getTracks().forEach(t => t.stop()); localStream = null; }
